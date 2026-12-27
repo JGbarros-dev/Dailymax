@@ -65,6 +65,9 @@ button { cursor: pointer; }
   color: var(--texto-suave); font-size: 14px; font-weight: 500;
 }
 .btn-discreto:hover { color: var(--texto); background: var(--card); }
+.btn-discreto.atencao { color: var(--alerta); }
+.btn-link { padding: 4px 0; border: 0; background: none; color: var(--destaque-texto); font-size: 15px; }
+.btn-link:hover { text-decoration: underline; }
 .btn-icone {
   display: inline-grid; place-items: center; flex: none;
   width: 38px; height: 38px; padding: 0;
@@ -170,7 +173,7 @@ main { padding-top: 24px; padding-bottom: 40px; }
 .add-rapido input { min-width: 0; }
 
 /* ============ Campos ============ */
-input[type="text"], input[type="date"], input[type="time"], select, textarea {
+input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="time"], select, textarea {
   width: 100%; min-height: 42px; padding: 8px 12px;
   border: 1px solid var(--borda-campo); border-radius: var(--raio-p);
   background: var(--fundo); color: var(--texto);
@@ -349,6 +352,7 @@ dialog form { display: flex; flex-direction: column; width: 100%; min-height: 0;
   .topo { padding-top: 12px; padding-bottom: 10px; }
   .so-desktop { display: none; }
   .marca { font-size: 18px; white-space: nowrap; }
+  #btn-conta:not([hidden]) ~ .btn .rotulo-backup { display: none; }
   .topo-acoes { gap: 0; margin-right: -8px; }
   .topo-acoes .btn { padding-inline: 8px; gap: 6px; }
   .abas { gap: 8px; }
@@ -400,6 +404,7 @@ dialog form { display: flex; flex-direction: column; width: 100%; min-height: 0;
   <div class="container topo">
     <h1 class="marca">Metas e Rotina</h1>
     <div class="topo-acoes">
+      <button class="btn btn-discreto" id="btn-conta" data-foco="conta" type="button" hidden></button>
       <button class="btn btn-discreto" id="btn-exportar" type="button" title="Exportar dados (JSON)" aria-label="Exportar dados (JSON)"></button>
       <button class="btn btn-discreto" id="btn-importar" type="button" title="Importar dados (JSON)" aria-label="Importar dados (JSON)"></button>
       <input type="file" id="arquivo" accept=".json,application/json" hidden>
@@ -430,7 +435,7 @@ dialog form { display: flex; flex-direction: column; width: 100%; min-height: 0;
   <section class="painel" role="tabpanel" id="painel-listas" aria-labelledby="aba-listas" tabindex="-1" hidden></section>
 </main>
 
-<footer class="container rodape">Seus dados ficam salvos somente neste navegador. Para usá-los em outro dispositivo, exporte aqui e importe lá.</footer>
+<footer class="container rodape" id="rodape">Seus dados ficam salvos somente neste navegador. Para usá-los em outro dispositivo, exporte aqui e importe lá.</footer>
 
 <dialog id="modal" aria-labelledby="modal-titulo"></dialog>
 <div class="avisos" id="avisos" role="status" aria-live="polite"></div>
@@ -462,6 +467,7 @@ const TRACOS = {
   excluir: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",
   expandir: "M6 9l6 6 6-6",
   fechar: "M6 6l12 12M18 6L6 18",
+  nuvem: "M7 18.5a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.5 1.02A4 4 0 0 1 17.5 18.5z",
   exportar: "M12 4v11M7 10l5 5 5-5M5 20h14",
   importar: "M12 15V4M7 9l5-5 5 5M5 20h14"
 };
@@ -615,6 +621,7 @@ function confirmarMudanca() {
     avisar("O navegador não salvou a alteração. Exporte seus dados para não perdê-los.", { falha: true });
   }
   desenhar();
+  agendarSincronia();
 }
 
 const porId = (lista, id) => lista.find(x => x.id === id);
@@ -658,11 +665,20 @@ let focoAoFechar = null;
  */
 function abrirModal({ titulo, corpo, botao, aoConfirmar, extra = null }) {
   focoAoFechar = document.activeElement?.dataset?.foco || null;
+  const enviar = h("button", { class: "btn btn-principal", type: "submit" }, botao);
   const form = h("form", {
     novalidate: true,
-    onsubmit: e => {
+    onsubmit: async e => {
       e.preventDefault();
-      if (aoConfirmar() !== false) modal.close();
+      if (enviar.disabled) return;
+      let resultado = aoConfirmar();
+      if (resultado instanceof Promise) {
+        enviar.disabled = true;
+        resultado = await resultado;
+        enviar.disabled = false;
+        if (!form.isConnected) return; // o modal foi fechado durante a espera
+      }
+      if (resultado !== false) modal.close();
       else $("[aria-invalid=true]", modal)?.focus();
     }
   },
@@ -673,7 +689,7 @@ function abrirModal({ titulo, corpo, botao, aoConfirmar, extra = null }) {
     h("div", { class: "modal-pe" },
       extra && h("button", { class: "btn extra", type: "button", onclick: () => { modal.close(); extra.aoClicar(); } }, extra.texto),
       h("button", { class: "btn", type: "button", "data-cancelar": true, onclick: () => modal.close() }, "Cancelar"),
-      h("button", { class: "btn btn-principal", type: "submit" }, botao)));
+      enviar));
   modal.replaceChildren(form);
   modal.showModal();
   ($(".modal-corpo input", modal) || $("[data-cancelar]", modal)).focus();
@@ -1470,7 +1486,7 @@ async function importar(arquivo) {
     titulo: "Importar dados?",
     corpo: [
       h("p", {}, "O arquivo traz ", h("strong", {}, resumo(novo)), "."),
-      h("p", {}, "Isso substitui o que está neste navegador hoje: ", h("strong", {}, resumo(estado)), ". Se quiser guardar, exporte antes.")
+      h("p", {}, "Isso substitui o que está neste navegador hoje: ", h("strong", {}, resumo(estado)), ". Se quiser guardar, exporte antes.", conta && " Como você está na sua conta, a troca vale para todos os seus aparelhos.")
     ],
     botao: "Substituir dados",
     aoConfirmar: () => {
@@ -1484,7 +1500,264 @@ async function importar(arquivo) {
 }
 
 /* ==========================================================
-   9. DESENHO DA TELA E INICIALIZAÇÃO
+   9. SINCRONIZAÇÃO ENTRE APARELHOS (FIREBASE)
+   ========================================================== */
+// Estes dois valores identificam o projeto e são públicos por natureza.
+// Quem protege os dados são o login e as regras em firestore.rules.
+const FIREBASE = { apiKey: "AIzaSyAcfWgjMCUjGMaG3a74ISy9CKRQLmTFDms", projectId: "dailymax-e4c7e" };
+const CHAVE_CONTA = "minhas-metas:conta";
+const CHAVE_BASE = "minhas-metas:base"; // último conteúdo igual nos dois lados
+
+const sincronia = { ligada: Boolean(FIREBASE.apiKey && FIREBASE.projectId), situacao: "ok", token: null, expira: 0, rodando: false, repetir: false, espera: null, ultima: null };
+
+function lerGuardado(chave) {
+  try { return JSON.parse(localStorage.getItem(chave)); } catch (erro) { return null; }
+}
+let conta = lerGuardado(CHAVE_CONTA); // { uid, email, renovacao }
+
+class ErroSinc extends Error {
+  constructor(codigo) { super(codigo); this.codigo = codigo; }
+}
+
+/** Faz a chamada e devolve o JSON; lança ErroSinc com o código do servidor. */
+async function chamar(url, opcoes = {}) {
+  let resposta;
+  try {
+    resposta = await fetch(url, { cache: "no-store", ...opcoes });
+  } catch (erro) {
+    throw new ErroSinc("SEM_CONEXAO");
+  }
+  const json = await resposta.json().catch(() => ({}));
+  if (resposta.ok) return json;
+  const { status, message = "" } = json.error || {};
+  // O login informa o código em "message"; o banco, em "status".
+  const codigo = message.match(/^[A-Z][A-Z_]{4,}\b/);
+  throw new ErroSinc(codigo ? codigo[0] : status || "HTTP_" + resposta.status);
+}
+
+const autenticar = (metodo, dados) => chamar(`https://identitytoolkit.googleapis.com/v1/accounts:${metodo}?key=${FIREBASE.apiKey}`, {
+  method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados)
+});
+
+function guardarSessao({ uid, email, renovacao, token, duracao }) {
+  sincronia.token = token;
+  sincronia.expira = Date.now() + (Number(duracao) - 120) * 1000;
+  conta = { uid, email, renovacao };
+  localStorage.setItem(CHAVE_CONTA, JSON.stringify(conta));
+}
+
+async function obterToken() {
+  if (sincronia.token && Date.now() < sincronia.expira) return sincronia.token;
+  const r = await chamar(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE.apiKey}`, {
+    method: "POST", body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: conta.renovacao })
+  });
+  if (!conta) throw new ErroSinc("SAIU");
+  guardarSessao({ uid: conta.uid, email: conta.email, renovacao: r.refresh_token, token: r.id_token, duracao: r.expires_in });
+  return sincronia.token;
+}
+
+/**
+ * Junta as mudanças feitas nos dois lados desde o último ponto em comum.
+ * Itens são comparados pelo id. Se um lado excluiu e o outro editou, o item fica.
+ * Se os dois mudaram o mesmo campo, vale o deste aparelho.
+ */
+function fundir(base, local, remoto) {
+  const mesmo = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (mesmo(local, remoto) || mesmo(remoto, base)) return local;
+  if (mesmo(local, base)) return remoto;
+  const objeto = v => v !== null && typeof v === "object";
+  if (Array.isArray(local) && Array.isArray(remoto)) {
+    const chave = v => objeto(v) ? v.id : v;
+    const mapa = lista => new Map((lista || []).map(v => [chave(v), v]));
+    const [b, l, r] = [mapa(base), mapa(local), mapa(remoto)];
+    return [...new Set([...r.keys(), ...l.keys()])].flatMap(id => {
+      if (l.has(id) && r.has(id)) return [fundir(b.get(id), l.get(id), r.get(id))];
+      const unico = l.has(id) ? l.get(id) : r.get(id);
+      return b.has(id) && mesmo(b.get(id), unico) ? [] : [unico];
+    });
+  }
+  if (objeto(local) && objeto(remoto)) {
+    const junto = {};
+    for (const k of Object.keys({ ...remoto, ...local })) junto[k] = fundir(base?.[k], local[k], remoto[k]);
+    // Início de um lado com fim do outro pode dar um horário impossível.
+    if ("inicio" in junto && !horarioValido(junto.inicio, junto.fim)) Object.assign(junto, { inicio: local.inicio, fim: local.fim });
+    return junto;
+  }
+  return local;
+}
+
+async function trocarComServidor() {
+  const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/usuarios/${conta.uid}`;
+  for (let tentativa = 0; tentativa < 5; tentativa++) {
+    const cabecalho = { Authorization: "Bearer " + await obterToken() };
+    const doc = await chamar(url, { headers: cabecalho }).catch(erro => {
+      if (erro.codigo === "NOT_FOUND") return null;
+      throw erro;
+    });
+    if (!conta) throw new ErroSinc("SAIU");
+
+    const guardada = lerGuardado(CHAVE_BASE);
+    const base = guardada?.uid === conta.uid ? normalizar(guardada.dados) : estadoVazio();
+    const local = normalizar(estado);
+    const remoto = doc ? normalizar(JSON.parse(doc.fields.dados.stringValue)) : estadoVazio();
+    const junto = normalizar(fundir(base, local, remoto));
+    const texto = JSON.stringify(junto);
+
+    if (texto !== JSON.stringify(local)) {
+      estado = junto;
+      localStorage.setItem(CHAVE, texto);
+      desenhar();
+    }
+    if (!doc || texto !== JSON.stringify(remoto)) {
+      // Só grava se ninguém gravou desde a leitura; senão, lê e junta de novo.
+      const condicao = doc ? "updateTime=" + encodeURIComponent(doc.updateTime) : "exists=false";
+      try {
+        await chamar(`${url}?currentDocument.${condicao}`, {
+          method: "PATCH", headers: { ...cabecalho, "Content-Type": "application/json" },
+          body: JSON.stringify({ fields: { dados: { stringValue: texto } } })
+        });
+      } catch (erro) {
+        if (["FAILED_PRECONDITION", "ALREADY_EXISTS", "ABORTED", "NOT_FOUND"].includes(erro.codigo)) continue;
+        throw erro;
+      }
+    }
+    if (!conta) throw new ErroSinc("SAIU");
+    localStorage.setItem(CHAVE_BASE, JSON.stringify({ uid: conta.uid, dados: junto }));
+    return;
+  }
+  throw new ErroSinc("OCUPADO");
+}
+
+async function sincronizar() {
+  if (!sincronia.ligada || !conta) return;
+  if (sincronia.rodando) { sincronia.repetir = true; return; }
+  clearTimeout(sincronia.espera);
+  sincronia.rodando = true;
+  sincronia.repetir = false;
+  mostrarSituacao("enviando");
+  try {
+    await trocarComServidor();
+    sincronia.ultima = new Date();
+    mostrarSituacao("ok");
+  } catch (erro) {
+    if (erro.codigo === "SEM_CONEXAO") mostrarSituacao("offline");
+    else if (["TOKEN_EXPIRED", "INVALID_REFRESH_TOKEN", "USER_NOT_FOUND", "USER_DISABLED", "UNAUTHENTICATED"].includes(erro.codigo)) {
+      sincronia.token = null;
+      mostrarSituacao("login");
+    } else if (erro.codigo !== "SAIU") {
+      console.error("Falha ao sincronizar:", erro);
+      mostrarSituacao("falha");
+    }
+  } finally {
+    sincronia.rodando = false;
+    if (sincronia.repetir) agendarSincronia();
+  }
+}
+
+/** Espera uma pausa nas alterações antes de enviar. */
+function agendarSincronia() {
+  if (!sincronia.ligada || !conta) return;
+  clearTimeout(sincronia.espera);
+  sincronia.espera = setTimeout(sincronizar, 1200);
+}
+
+const SITUACOES = {
+  ok: "Sincronizado", enviando: "Sincronizando", offline: "Sem conexão", falha: "Não sincronizou", login: "Entrar de novo"
+};
+function mostrarSituacao(situacao = sincronia.situacao) {
+  sincronia.situacao = situacao;
+  const botao = $("#btn-conta");
+  botao.hidden = !sincronia.ligada;
+  const texto = conta ? SITUACOES[situacao] : "Entrar";
+  botao.classList.toggle("atencao", Boolean(conta) && ["falha", "login"].includes(situacao));
+  botao.replaceChildren(icone("nuvem"), h("span", {}, texto));
+  botao.title = conta ? "Conta e sincronização" : "Entrar para sincronizar entre aparelhos";
+  $("#rodape").textContent = conta
+    ? "Seus dados ficam salvos neste aparelho e na sua conta. Sem internet, as mudanças são enviadas quando a conexão voltar."
+    : sincronia.ligada
+      ? "Seus dados ficam salvos somente neste navegador. Entre na sua conta para ver tudo também em outros aparelhos."
+      : "Seus dados ficam salvos somente neste navegador. Para usá-los em outro dispositivo, exporte aqui e importe lá.";
+}
+
+function mensagemLogin(codigo) {
+  return {
+    SEM_CONEXAO: "Sem conexão com a internet. Tente de novo.",
+    INVALID_EMAIL: "Confira o e-mail digitado.",
+    TOO_MANY_ATTEMPTS_TRY_LATER: "Muitas tentativas seguidas. Espere alguns minutos.",
+    USER_DISABLED: "Essa conta está desativada."
+  }[codigo] || (["INVALID_LOGIN_CREDENTIALS", "INVALID_PASSWORD", "EMAIL_NOT_FOUND"].includes(codigo)
+    ? "E-mail ou senha incorretos." : `Não foi possível entrar (${codigo}).`);
+}
+
+function abrirLogin() {
+  const email = criarCampo({ id: "conta-email", rotulo: "E-mail", tipo: "email", autocomplete: "username", value: conta?.email || "" });
+  const senha = criarCampo({ id: "conta-senha", rotulo: "Senha", tipo: "password", autocomplete: "current-password" });
+  const esqueci = h("button", { class: "btn-link", type: "button", onclick: async () => {
+    if (!email.valor()) { email.mostrarErro("Digite seu e-mail para receber o link."); return email.input.focus(); }
+    try {
+      await autenticar("sendOobCode", { requestType: "PASSWORD_RESET", email: email.valor() });
+      esqueci.replaceWith(h("small", { role: "status" }, "Se houver uma conta com esse e-mail, o link para criar uma nova senha foi enviado."));
+    } catch (erro) { email.mostrarErro(mensagemLogin(erro.codigo)); }
+  } }, "Esqueci a senha");
+  abrirModal({
+    titulo: "Entrar para sincronizar",
+    corpo: [h("p", {}, "O que já está neste aparelho será juntado ao que está na sua conta. Nada é apagado."), email.bloco, senha.bloco, h("div", {}, esqueci)],
+    botao: "Entrar",
+    aoConfirmar: async () => {
+      if (!email.valor()) return email.mostrarErro("Digite seu e-mail.");
+      if (!senha.input.value) return senha.mostrarErro("Digite sua senha.");
+      try {
+        const r = await autenticar("signInWithPassword", { email: email.valor(), password: senha.input.value, returnSecureToken: true });
+        guardarSessao({ uid: r.localId, email: r.email, renovacao: r.refreshToken, token: r.idToken, duracao: r.expiresIn });
+      } catch (erro) {
+        return senha.mostrarErro(mensagemLogin(erro.codigo));
+      }
+      sincronizar();
+    }
+  });
+}
+
+function sair() {
+  clearTimeout(sincronia.espera);
+  conta = null;
+  Object.assign(sincronia, { token: null, expira: 0, ultima: null, repetir: false });
+  localStorage.removeItem(CHAVE_CONTA);
+  localStorage.removeItem(CHAVE_BASE);
+  mostrarSituacao("ok");
+  avisar("Você saiu da conta. Os dados continuam neste aparelho.");
+}
+
+function abrirConta() {
+  if (!conta || sincronia.situacao === "login") return abrirLogin();
+  const detalhe = {
+    offline: "Sem internet agora. Suas mudanças estão salvas aqui e serão enviadas quando a conexão voltar.",
+    falha: "A última tentativa falhou. Suas mudanças estão salvas neste aparelho."
+  }[sincronia.situacao] || (sincronia.ultima ? `Última sincronização às ${sincronia.ultima.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}.` : "Sincronizando agora.");
+  abrirModal({
+    titulo: "Sua conta",
+    corpo: [h("p", {}, "Você entrou como ", h("strong", {}, conta.email), "."), h("p", {}, detalhe)],
+    botao: "Sincronizar agora",
+    aoConfirmar: () => { sincronizar(); },
+    extra: { texto: "Sair", aoClicar: sair }
+  });
+}
+
+if (sincronia.ligada) {
+  $("#btn-conta").addEventListener("click", abrirConta);
+  window.addEventListener("online", sincronizar);
+  // Ao voltar para o app, busca novidades; ao sair, envia o que estiver pendente.
+  document.addEventListener("visibilitychange", sincronizar);
+  setInterval(() => { if (!document.hidden) sincronizar(); }, 30000);
+  window.addEventListener("storage", e => {
+    if (e.key !== CHAVE_CONTA) return;
+    conta = lerGuardado(CHAVE_CONTA);
+    sincronia.token = null;
+    mostrarSituacao("ok");
+  });
+}
+
+/* ==========================================================
+   10. DESENHO DA TELA E INICIALIZAÇÃO
    ========================================================== */
 const DESENHAR = { rotina: desenharRotina, metas: desenharMetas, financeiro: desenharFinanceiro, listas: desenharListas };
 
@@ -1544,8 +1817,8 @@ abas.forEach((aba, i) => {
   });
 });
 
-$("#btn-exportar").append(icone("exportar"), h("span", {}, "Exportar", h("span", { class: "so-desktop" }, " dados")));
-$("#btn-importar").append(icone("importar"), h("span", {}, "Importar", h("span", { class: "so-desktop" }, " dados")));
+$("#btn-exportar").append(icone("exportar"), h("span", { class: "rotulo-backup" }, "Exportar", h("span", { class: "so-desktop" }, " dados")));
+$("#btn-importar").append(icone("importar"), h("span", { class: "rotulo-backup" }, "Importar", h("span", { class: "so-desktop" }, " dados")));
 $("#btn-exportar").addEventListener("click", exportar);
 $("#btn-importar").addEventListener("click", () => $("#arquivo").click());
 $("#arquivo").addEventListener("change", e => {
@@ -1561,6 +1834,8 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 
 desenhar();
+mostrarSituacao();
+sincronizar();
 </script>
 </body>
 </html>
