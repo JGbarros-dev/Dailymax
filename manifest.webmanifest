@@ -1,7 +1,7 @@
 {
-  "name": "Metas e Rotina",
-  "short_name": "Metas",
-  "description": "Metas, rotina semanal, aportes e listas em um só lugar.",
+  "name": "MyPrime",
+  "short_name": "MyPrime",
+  "description": "Metas, rotina semanal, aportes, listas e livros em um só lugar.",
   "lang": "pt-BR",
   "id": "./",
   "start_url": "./",

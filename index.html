@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0F172A">
-<meta name="description" content="Metas, rotina semanal, aportes e listas em um só lugar.">
-<meta name="apple-mobile-web-app-title" content="Metas">
-<title>Metas e Rotina</title>
+<meta name="description" content="Metas, rotina semanal, aportes, listas e livros em um só lugar.">
+<meta name="apple-mobile-web-app-title" content="MyPrime">
+<title>MyPrime</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23E11D48'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -300,6 +300,8 @@ dl { margin: 0; }
   .estreito .bloco-acoes { display: none; }
 }
 
+@media (max-width: 820px) { .so-largo { display: none; } }
+
 /* Telas estreitas: um dia por vez, com seletor */
 @media (max-width: 820px) {
   .dias-seletor { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 12px; }
@@ -316,6 +318,49 @@ dl { margin: 0; }
   .dia.hoje { background-color: transparent; }
   .bloco-nome { font-size: 15px; }
   .bloco-nome small { font-size: 13px; }
+}
+
+/* ============ Livros ============ */
+.nota-nuvem { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 18px; margin-bottom: 16px; }
+.nota-nuvem p { flex: 1 1 260px; color: var(--texto-suave); font-size: 15px; }
+.nota-nuvem.atencao p { color: var(--alerta); }
+.estante { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 44%), 1fr)); gap: 24px 18px; }
+.livro { display: flex; flex-direction: column; min-width: 0; }
+.livro-abrir { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; border-radius: var(--raio-p); }
+.capa {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 2 / 3; margin-bottom: 10px; overflow: hidden;
+  border-radius: var(--raio-p); background: var(--card); transition: opacity .15s;
+}
+.capa img { width: 100%; height: 100%; object-fit: cover; }
+.capa span { padding: 12px; color: var(--texto-suave); font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+.livro-abrir:hover .capa { opacity: .85; }
+.livro h3 { font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.livro-abrir small { display: block; color: var(--texto-suave); font-size: 14px; overflow-wrap: anywhere; }
+.livro .barra { height: 5px; margin-top: 8px; }
+.livro-pe { display: flex; align-items: center; margin: 2px -8px 0 0; color: var(--texto-suave); font-size: 13px; }
+.livro-pe span { flex: 1; min-width: 0; }
+.livro-pe .btn-icone { width: 34px; }
+
+/* Leitor: ocupa a tela toda */
+#leitor { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; flex-direction: column; background: var(--fundo); }
+#leitor.limpo .leitor-barra { display: none; }
+.leitor-barra { display: flex; align-items: center; gap: 4px; flex: none; padding: 6px 10px; background: var(--card); }
+.leitor-barra h2 { flex: 1; min-width: 0; font-size: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.leitor-barra .btn-icone { width: 42px; height: 42px; }
+.leitor-barra .btn-icone:disabled { opacity: .4; cursor: default; }
+.leitor-barra input[type="range"] { flex: 1; min-width: 0; height: 42px; accent-color: var(--destaque); }
+.leitor-barra input[type="text"] { width: 62px; min-height: 38px; padding: 4px 6px; text-align: center; }
+.leitor-barra label { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.leitor-area { flex: 1; min-height: 0; overflow: auto; display: flex; padding: 12px; }
+.leitor-area:focus { outline: none; }
+.leitor-area > * { margin: auto; }
+.leitor-area canvas { display: block; flex: none; background: #fff; }
+.leitor-area[data-tema="sepia"] canvas { filter: sepia(.45) brightness(.93); }
+.leitor-area[data-tema="escuro"] canvas { filter: invert(.9) hue-rotate(180deg); }
+.leitor-aviso { max-width: 44ch; padding: 24px; text-align: center; color: var(--texto-suave); }
+@media (max-width: 640px) {
+  .estante { gap: 20px 14px; }
+  .leitor-area { padding: 0; }
 }
 
 /* ============ Modal ============ */
@@ -402,7 +447,7 @@ dialog form { display: flex; flex-direction: column; width: 100%; min-height: 0;
 
 <header>
   <div class="container topo">
-    <h1 class="marca">Metas e Rotina</h1>
+    <h1 class="marca">MyPrime</h1>
     <div class="topo-acoes">
       <button class="btn btn-discreto" id="btn-conta" data-foco="conta" type="button" hidden></button>
       <button class="btn btn-discreto" id="btn-exportar" type="button" title="Exportar dados (JSON)" aria-label="Exportar dados (JSON)"></button>
@@ -421,10 +466,11 @@ dialog form { display: flex; flex-direction: column; width: 100%; min-height: 0;
 
 <div class="abas-faixa">
   <div class="container abas" role="tablist" aria-label="Seções">
-    <button class="aba" role="tab" type="button" id="aba-rotina" data-aba="rotina" aria-controls="painel-rotina">Rotina Semanal</button>
-    <button class="aba" role="tab" type="button" id="aba-metas" data-aba="metas" aria-controls="painel-metas">Minhas Metas</button>
-    <button class="aba" role="tab" type="button" id="aba-financeiro" data-aba="financeiro" aria-controls="painel-financeiro">Aportes &amp; Financeiro</button>
-    <button class="aba" role="tab" type="button" id="aba-listas" data-aba="listas" aria-controls="painel-listas">Checklists &amp; Listas</button>
+    <button class="aba" role="tab" type="button" id="aba-rotina" data-aba="rotina" aria-controls="painel-rotina">Rotina<span class="so-largo"> Semanal</span></button>
+    <button class="aba" role="tab" type="button" id="aba-metas" data-aba="metas" aria-controls="painel-metas"><span class="so-largo">Minhas </span>Metas</button>
+    <button class="aba" role="tab" type="button" id="aba-financeiro" data-aba="financeiro" aria-controls="painel-financeiro"><span class="so-largo">Aportes &amp; </span>Financeiro</button>
+    <button class="aba" role="tab" type="button" id="aba-listas" data-aba="listas" aria-controls="painel-listas"><span class="so-largo">Checklists &amp; </span>Listas</button>
+    <button class="aba" role="tab" type="button" id="aba-livros" data-aba="livros" aria-controls="painel-livros">Livros</button>
   </div>
 </div>
 
@@ -433,11 +479,14 @@ dialog form { display: flex; flex-direction: column; width: 100%; min-height: 0;
   <section class="painel" role="tabpanel" id="painel-metas" aria-labelledby="aba-metas" tabindex="-1" hidden></section>
   <section class="painel" role="tabpanel" id="painel-financeiro" aria-labelledby="aba-financeiro" tabindex="-1" hidden></section>
   <section class="painel" role="tabpanel" id="painel-listas" aria-labelledby="aba-listas" tabindex="-1" hidden></section>
+  <section class="painel" role="tabpanel" id="painel-livros" aria-labelledby="aba-livros" tabindex="-1" hidden></section>
 </main>
 
 <footer class="container rodape" id="rodape">Seus dados ficam salvos somente neste navegador. Para usá-los em outro dispositivo, exporte aqui e importe lá.</footer>
 
+<input type="file" id="arquivos-livros" accept=".pdf,application/pdf" multiple hidden>
 <dialog id="modal" aria-labelledby="modal-titulo"></dialog>
+<dialog id="leitor" aria-labelledby="leitor-titulo"></dialog>
 <div class="avisos" id="avisos" role="status" aria-live="polite"></div>
 
 <script>
@@ -463,6 +512,9 @@ function h(tag, props = {}, ...filhos) {
 
 const TRACOS = {
   mais: "M12 5v14M5 12h14",
+  menos: "M5 12h14",
+  anterior: "M15 6l-6 6 6 6",
+  seguinte: "M9 6l6 6-6 6",
   editar: "M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4",
   excluir: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",
   expandir: "M6 9l6 6 6-6",
@@ -540,7 +592,8 @@ const estadoVazio = () => ({
   rotina: [],
   metas: [],
   financeiro: { objetivo: null, aporteMensal: null, prazo: "", plano: "", depositos: [] },
-  listas: []
+  listas: [],
+  livros: []
 });
 
 /** Valida e normaliza dados vindos do navegador ou de um arquivo importado. */
@@ -557,6 +610,7 @@ function normalizar(bruto) {
   };
   const texto = v => typeof v === "string" || typeof v === "number" ? String(v).trim() : "";
   const valor = v => Number.isSafeInteger(v) && v > 0 && v <= LIMITE_CENTAVOS ? v : null;
+  const inteiro = v => Number.isSafeInteger(v) && v > 0 ? v : 0;
   const lista = v => Array.isArray(v) ? v.filter(objeto) : [];
 
   return {
@@ -594,6 +648,12 @@ function normalizar(bruto) {
       nome: texto(l.nome),
       itens: lista(l.itens).filter(i => texto(i.texto))
         .map(i => ({ id: id(i.id), texto: texto(i.texto), nota: texto(i.nota), concluido: i.concluido === true }))
+    })),
+    // `partes` é 0 enquanto o PDF não chega inteiro à conta; `pagina` é 0 enquanto não foi aberto.
+    livros: lista(bruto.livros).filter(l => texto(l.titulo) && inteiro(l.paginas) && inteiro(l.tamanho)).map(l => ({
+      id: id(l.id), titulo: texto(l.titulo), autor: texto(l.autor),
+      paginas: l.paginas, pagina: Math.min(inteiro(l.pagina), l.paginas),
+      tamanho: l.tamanho, partes: inteiro(l.partes), aberto: inteiro(l.aberto)
     }))
   };
 }
@@ -624,6 +684,10 @@ function confirmarMudanca() {
   agendarSincronia();
 }
 
+function lerGuardado(chave) {
+  try { return JSON.parse(localStorage.getItem(chave)); } catch (erro) { return null; }
+}
+
 const porId = (lista, id) => lista.find(x => x.id === id);
 function removerPorId(lista, id) {
   const i = lista.findIndex(x => x.id === id);
@@ -641,7 +705,7 @@ window.addEventListener("storage", e => {
 const ui = { aba: "rotina", dia: (new Date().getDay() + 6) % 7, status: "todas", categoria: "", abertas: new Set(), recem: null };
 try {
   const aba = localStorage.getItem(CHAVE_ABA);
-  if (["rotina", "metas", "financeiro", "listas"].includes(aba)) ui.aba = aba;
+  if (["rotina", "metas", "financeiro", "listas", "livros"].includes(aba)) ui.aba = aba;
 } catch (erro) { /* armazenamento bloqueado: usa a aba padrão */ }
 
 /* ==========================================================
@@ -1451,10 +1515,579 @@ function desenharListas() {
 }
 
 /* ==========================================================
-   8. BACKUP (EXPORTAR / IMPORTAR)
+   8. ABA "LIVROS"
+   O título e a página atual ficam em `estado.livros`, junto dos outros dados.
+   O PDF fica no IndexedDB deste aparelho e, dividido em partes, na conta.
    ========================================================== */
+const TAMANHO_PARTE = 1000 * 1000;       // o banco aceita até 1 MiB por documento
+const LIMITE_LIVRO = 150 * 1000 * 1000;
+const LIMITE_CONTA = 950 * 1000 * 1000;  // o plano gratuito guarda 1 GiB no total
+const CHAVE_LEITOR = "minhas-metas:leitor";     // tema e zoom deste aparelho
+const CHAVE_ENVIO = "minhas-metas:envio";       // até onde foi o envio em andamento
+const CHAVE_APAGAR = "minhas-metas:apagar";     // PDFs excluídos que ainda estão na conta
+
+const formatarTamanho = bytes => (bytes / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: bytes < 1e7 ? 1 : 0 }) + " MB";
+const contarPartes = livro => Math.ceil(livro.tamanho / TAMANHO_PARTE);
+
+/* ---- Arquivos neste aparelho ---- */
+let conexaoLivros = null;
+function abrirBancoLivros() {
+  conexaoLivros ||= new Promise((resolver, rejeitar) => {
+    const pedido = indexedDB.open("myprime-livros", 1);
+    pedido.onupgradeneeded = () => { pedido.result.createObjectStore("arquivos"); pedido.result.createObjectStore("capas"); };
+    pedido.onsuccess = () => {
+      pedido.result.onclose = () => { conexaoLivros = null; };
+      resolver(pedido.result);
+    };
+    pedido.onerror = () => { conexaoLivros = null; rejeitar(pedido.error); };
+  });
+  return conexaoLivros;
+}
+/** Executa uma operação em "arquivos" ou "capas" e espera ela ser gravada. */
+async function noAparelho(colecao, modo, operar) {
+  const transacao = (await abrirBancoLivros()).transaction(colecao, modo);
+  const pedido = operar(transacao.objectStore(colecao));
+  return new Promise((resolver, rejeitar) => {
+    transacao.oncomplete = () => resolver(pedido.result);
+    transacao.onerror = transacao.onabort = () => rejeitar(transacao.error || pedido.error);
+  });
+}
+const lerArquivo = id => noAparelho("arquivos", "readonly", c => c.get(id));
+const guardarArquivo = (id, blob) => noAparelho("arquivos", "readwrite", c => c.put(blob, id));
+const guardarCapa = (id, imagem) => noAparelho("capas", "readwrite", c => c.put(imagem, id));
+
+const livrosLocais = new Set(); // ids com o PDF neste aparelho
+const capas = new Map();        // id → imagem (data URL)
+const andamento = new Map();    // id → { texto, pct } de envio ou download
+
+async function carregarLocais() {
+  try {
+    const ids = await noAparelho("arquivos", "readonly", c => c.getAllKeys());
+    const chaves = await noAparelho("capas", "readonly", c => c.getAllKeys());
+    const imagens = await noAparelho("capas", "readonly", c => c.getAll());
+    ids.forEach(id => livrosLocais.add(id));
+    chaves.forEach((id, i) => capas.set(id, imagens[i]));
+    if (ui.aba === "livros") desenhar();
+  } catch (erro) { console.error("Sem acesso aos arquivos locais:", erro); }
+}
+
+async function apagarDoAparelho(id) {
+  livrosLocais.delete(id);
+  capas.delete(id);
+  await noAparelho("arquivos", "readwrite", c => c.delete(id));
+  await noAparelho("capas", "readwrite", c => c.delete(id));
+}
+
+/** Mostra o andamento sem redesenhar a tela inteira. */
+function mostrarAndamento(id, texto, pct) {
+  if (texto) andamento.set(id, { texto, pct });
+  else andamento.delete(id);
+  const livro = porId(estado.livros, id);
+  const linha = $(`[data-situacao="${CSS.escape(id)}"]`);
+  if (livro && linha) linha.textContent = situacaoLivro(livro);
+  if (leitor?.id === id && !leitor.doc && texto) avisarNoLeitor(`${texto} ${pct}%`);
+}
+
+/* ---- PDF.js ---- */
+let pdfjs = null;
+async function abrirPdf(blob) {
+  pdfjs ||= import("./pdfjs/pdf.min.mjs").then(modulo => {
+    modulo.GlobalWorkerOptions.workerSrc = new URL("pdfjs/pdf.worker.min.mjs", document.baseURI).href;
+    return modulo;
+  }).catch(erro => { pdfjs = null; throw erro; });
+  const pasta = nome => new URL(`pdfjs/${nome}/`, document.baseURI).href;
+  const { getDocument } = await pdfjs;
+  return getDocument({ data: await blob.arrayBuffer(), wasmUrl: pasta("wasm"), standardFontDataUrl: pasta("standard_fonts") }).promise;
+}
+
+async function gerarCapa(doc) {
+  const pagina = await doc.getPage(1);
+  const viewport = pagina.getViewport({ scale: 320 / pagina.getViewport({ scale: 1 }).width });
+  const canvas = h("canvas", { width: Math.round(viewport.width), height: Math.round(viewport.height) });
+  await pagina.render({ canvas, viewport }).promise;
+  return canvas.toDataURL("image/jpeg", .75);
+}
+
+/* ---- Adicionar, editar e excluir ---- */
+async function adicionarLivros(arquivos) {
+  const falhas = [];
+  let novos = 0;
+  for (const arquivo of arquivos) {
+    const titulo = arquivo.name.replace(/\.pdf$/i, "").replace(/[_\s]+/g, " ").trim().slice(0, 200) || "Livro sem título";
+    avisar(`Abrindo “${titulo}”…`);
+    if (arquivo.size > LIMITE_LIVRO) { falhas.push(`“${titulo}” passa de ${formatarTamanho(LIMITE_LIVRO)}.`); continue; }
+    if (estado.livros.some(l => l.tamanho === arquivo.size && igual(l.titulo, titulo))) { falhas.push(`“${titulo}” já está nos seus livros.`); continue; }
+    let doc = null;
+    try {
+      doc = await abrirPdf(arquivo);
+      const id = novoId();
+      const paginas = doc.numPages;
+      const capa = await gerarCapa(doc).catch(() => null);
+      await guardarArquivo(id, new Blob([arquivo], { type: "application/pdf" }));
+      if (capa) { capas.set(id, capa); await guardarCapa(id, capa); }
+      livrosLocais.add(id);
+      estado.livros.push({ id, titulo, autor: "", paginas, pagina: 0, tamanho: arquivo.size, partes: 0, aberto: Date.now() });
+      novos++;
+      confirmarMudanca();
+    } catch (erro) {
+      console.error("Falha ao adicionar livro:", erro);
+      falhas.push({
+        PasswordException: `“${titulo}” é protegido por senha. Salve uma cópia sem senha e tente de novo.`,
+        InvalidPDFException: `“${titulo}” não é um PDF válido.`,
+        QuotaExceededError: `Falta espaço neste aparelho para “${titulo}”.`
+      }[erro?.name] || `Não foi possível abrir “${titulo}”.`);
+    } finally {
+      doc?.loadingTask.destroy();
+    }
+  }
+  if (falhas.length) avisar(falhas.join(" "), { falha: true });
+  else if (novos) avisar(novos === 1 ? "Livro adicionado." : `${novos} livros adicionados.`);
+}
+
+function abrirFormLivro(livro) {
+  const titulo = criarCampo({ id: "livro-titulo", rotulo: "Título", value: livro.titulo, maxlength: 200 });
+  const autor = criarCampo({ id: "livro-autor", rotulo: "Autor", opcional: true, value: livro.autor, maxlength: 200 });
+  abrirModal({
+    titulo: "Editar livro",
+    corpo: [titulo.bloco, autor.bloco],
+    botao: "Salvar",
+    aoConfirmar: () => {
+      if (!titulo.valor()) return titulo.mostrarErro("Dê um título para o livro.");
+      const atual = porId(estado.livros, livro.id);
+      if (atual) Object.assign(atual, { titulo: titulo.valor(), autor: autor.valor() });
+      confirmarMudanca();
+    }
+  });
+}
+
+function excluirLivro(livro) {
+  confirmarExclusao("Excluir livro?", livro.titulo, conta ? "O PDF sai deste aparelho e da sua conta." : "O PDF sai deste aparelho.", () => {
+    removerPorId(estado.livros, livro.id);
+    // A cópia da conta é apagada na próxima sincronização, mesmo que agora não haja internet.
+    if (conta) localStorage.setItem(CHAVE_APAGAR, JSON.stringify([...(lerGuardado(CHAVE_APAGAR) || []), { uid: conta.uid, id: livro.id, partes: contarPartes(livro) }]));
+    apagarDoAparelho(livro.id).catch(erro => console.error(erro));
+  });
+}
+
+/* ---- PDFs na conta ---- */
+const nuvemLivros = { rodando: false, problema: null, pausa: 0 };
+const urlParte = (uid, id, parte) => `${urlUsuario(uid)}/partes/${id}-${parte}`;
+
+function exigirConta(uid) {
+  if (conta?.uid !== uid) throw new ErroSinc("SAIU");
+}
+async function chamarParte(uid, id, parte, metodo, bytes = null) {
+  exigirConta(uid);
+  const cabecalho = { Authorization: "Bearer " + await obterToken() };
+  exigirConta(uid);
+  if (!bytes) return chamar(urlParte(uid, id, parte), { method: metodo, headers: cabecalho });
+  const url = await new Promise((resolver, rejeitar) => {
+    const leitura = new FileReader();
+    leitura.onload = () => resolver(leitura.result);
+    leitura.onerror = () => rejeitar(leitura.error);
+    leitura.readAsDataURL(bytes);
+  });
+  return chamar(urlParte(uid, id, parte), {
+    method: metodo, headers: { ...cabecalho, "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: { b: { bytesValue: url.slice(url.indexOf(",") + 1) } } })
+  });
+}
+
+async function apagarPendentes(uid) {
+  for (const item of (lerGuardado(CHAVE_APAGAR) || []).filter(i => i.uid === uid)) {
+    // Se outro aparelho editou o livro ao mesmo tempo, ele voltou para a lista: o PDF fica.
+    if (!porId(estado.livros, item.id)) {
+      for (let n = 0; n < item.partes; n++) await chamarParte(uid, item.id, n, "DELETE");
+      await chamarParte(uid, item.id, "capa", "DELETE");
+    }
+    localStorage.setItem(CHAVE_APAGAR, JSON.stringify((lerGuardado(CHAVE_APAGAR) || []).filter(i => i.id !== item.id)));
+  }
+}
+
+async function enviarLivro(uid, id) {
+  const blob = await lerArquivo(id);
+  if (!blob) { livrosLocais.delete(id); return; }
+  const total = Math.ceil(blob.size / TAMANHO_PARTE);
+  const salvo = lerGuardado(CHAVE_ENVIO);
+  try {
+    // Se o envio foi interrompido, continua de onde parou.
+    for (let n = salvo?.uid === uid && salvo.id === id ? salvo.ate : 0; n < total; n++) {
+      if (!porId(estado.livros, id)) return;
+      mostrarAndamento(id, "Enviando", Math.floor(n / total * 100));
+      await chamarParte(uid, id, n, "PATCH", blob.slice(n * TAMANHO_PARTE, (n + 1) * TAMANHO_PARTE));
+      localStorage.setItem(CHAVE_ENVIO, JSON.stringify({ uid, id, ate: n + 1 }));
+    }
+    if (capas.has(id)) await chamarParte(uid, id, "capa", "PATCH", await (await fetch(capas.get(id))).blob());
+    localStorage.removeItem(CHAVE_ENVIO);
+    const livro = porId(estado.livros, id);
+    if (livro) livro.partes = total;
+  } finally {
+    mostrarAndamento(id, null);
+  }
+  confirmarMudanca();
+}
+
+/** Baixa as capas dos livros que foram adicionados em outro aparelho. */
+async function buscarCapas(uid) {
+  for (const { id } of estado.livros.filter(l => l.partes && !capas.has(l.id))) {
+    try {
+      const doc = await chamarParte(uid, id, "capa", "GET");
+      const capa = "data:image/jpeg;base64," + doc.fields.b.bytesValue;
+      capas.set(id, capa);
+      await guardarCapa(id, capa);
+    } catch (erro) {
+      if (erro.codigo !== "NOT_FOUND") throw erro;
+      capas.set(id, null); // o livro não tem capa: não pergunta de novo nesta visita
+    }
+    if (ui.aba === "livros") desenhar();
+  }
+}
+
+/** Roda depois de cada sincronização: apaga, busca capas e envia o que falta. */
+async function sincronizarArquivos() {
+  if (!conta || nuvemLivros.rodando || Date.now() < nuvemLivros.pausa) return;
+  const { uid } = conta;
+  nuvemLivros.rodando = true;
+  let problema = null;
+  try {
+    // Livros excluídos em outro aparelho não precisam mais ocupar espaço aqui.
+    for (const id of [...livrosLocais]) if (!porId(estado.livros, id)) await apagarDoAparelho(id);
+    await apagarPendentes(uid);
+    await buscarCapas(uid);
+    const pendentes = estado.livros.filter(l => !l.partes && livrosLocais.has(l.id)).map(l => l.id);
+    for (const id of pendentes) {
+      const livro = porId(estado.livros, id);
+      if (!livro) continue;
+      const usado = estado.livros.reduce((soma, l) => soma + (l.partes ? l.tamanho : 0), 0);
+      if (usado + livro.tamanho > LIMITE_CONTA) { problema = "cheio"; continue; }
+      await enviarLivro(uid, id);
+    }
+  } catch (erro) {
+    // Sem conexão ou sem login, a próxima sincronização tenta de novo sozinha.
+    if (!["SEM_CONEXAO", "SAIU", "UNAUTHENTICATED"].includes(erro.codigo)) {
+      console.error("Falha ao sincronizar livros:", erro);
+      problema = { PERMISSION_DENIED: "regras", RESOURCE_EXHAUSTED: "cota" }[erro.codigo] || "falha";
+      nuvemLivros.pausa = Date.now() + 10 * 60 * 1000;
+    }
+  } finally {
+    nuvemLivros.rodando = false;
+    if (problema !== nuvemLivros.problema) {
+      nuvemLivros.problema = problema;
+      if (ui.aba === "livros") desenhar();
+    }
+  }
+}
+
+const downloads = new Map();
+function baixarLivro(livro) {
+  if (!downloads.has(livro.id)) downloads.set(livro.id, baixarPartes(livro).finally(() => {
+    downloads.delete(livro.id);
+    mostrarAndamento(livro.id, null);
+  }));
+  return downloads.get(livro.id);
+}
+async function baixarPartes({ id, partes, tamanho }) {
+  const { uid } = conta;
+  const pedacos = new Array(partes);
+  let proxima = 0, prontas = 0;
+  const trabalhar = async () => {
+    while (proxima < partes) {
+      const n = proxima++;
+      const doc = await chamarParte(uid, id, n, "GET");
+      pedacos[n] = Uint8Array.from(atob(doc.fields.b.bytesValue), c => c.charCodeAt(0));
+      mostrarAndamento(id, "Baixando", Math.floor(++prontas / partes * 100));
+    }
+  };
+  mostrarAndamento(id, "Baixando", 0);
+  await Promise.all([trabalhar(), trabalhar(), trabalhar()]);
+  const blob = new Blob(pedacos, { type: "application/pdf" });
+  if (blob.size !== tamanho) throw new ErroSinc("INCOMPLETO");
+  try {
+    await guardarArquivo(id, blob);
+    livrosLocais.add(id);
+  } catch (erro) { console.error("Sem espaço para guardar o livro; abre só desta vez:", erro); }
+  return blob;
+}
+
+/* ---- Leitor ---- */
+const TEMAS_LEITOR = { claro: "Claro", sepia: "Sépia", escuro: "Escuro" };
+const ZOOMS = [1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+const janelaLeitor = $("#leitor");
+let leitor = null; // { id, doc, pagina, tarefa, salvar, area, ... } enquanto um livro está aberto
+const prefLeitor = (() => {
+  const salvo = lerGuardado(CHAVE_LEITOR);
+  return { tema: Object.hasOwn(TEMAS_LEITOR, salvo?.tema) ? salvo.tema : "claro", zoom: ZOOMS.includes(salvo?.zoom) ? salvo.zoom : 1 };
+})();
+
+function avisarNoLeitor(texto) {
+  leitor.area.replaceChildren(h("p", { class: "leitor-aviso", role: "status" }, texto));
+}
+
+async function abrirLeitor(livro) {
+  if (leitor) return;
+  const area = h("div", { class: "leitor-area", tabindex: "-1", "data-tema": prefLeitor.tema });
+  const campo = h("input", { type: "text", inputmode: "numeric", autocomplete: "off", "aria-label": "Página",
+    onfocus: e => e.target.select(),
+    onchange: e => { irPara(Number.parseInt(e.target.value, 10) || leitor.pagina); area.focus(); } });
+  const faixa = h("input", { type: "range", min: 1, max: livro.paginas, "aria-label": "Ir para a página",
+    oninput: e => { campo.value = e.target.value; }, onchange: e => irPara(Number(e.target.value)) });
+  const botao = (nome, rotulo, aoClicar) => h("button", { class: "btn-icone", type: "button", title: rotulo, "aria-label": rotulo, onclick: aoClicar }, icone(nome));
+  const menos = botao("menos", "Diminuir", () => mudarZoom(-1));
+  const mais = botao("mais", "Aumentar", () => mudarZoom(1));
+  const anterior = botao("anterior", "Página anterior", () => irPara(leitor.pagina - 1));
+  const seguinte = botao("seguinte", "Próxima página", () => irPara(leitor.pagina + 1));
+  const tema = h("button", { class: "btn btn-discreto", type: "button", title: "Trocar a cor da página", onclick: () => {
+    const nomes = Object.keys(TEMAS_LEITOR);
+    prefLeitor.tema = nomes[(nomes.indexOf(prefLeitor.tema) + 1) % nomes.length];
+    area.dataset.tema = prefLeitor.tema;
+    tema.textContent = TEMAS_LEITOR[prefLeitor.tema];
+    salvarPrefLeitor();
+  } }, TEMAS_LEITOR[prefLeitor.tema]);
+
+  const este = leitor = { id: livro.id, doc: null, pagina: Math.max(1, livro.pagina), tarefa: null, salvar: null, pedido: 0, area, campo, faixa, menos, mais, anterior, seguinte };
+  janelaLeitor.classList.remove("limpo");
+  janelaLeitor.replaceChildren(
+    h("div", { class: "leitor-barra" }, botao("fechar", "Fechar livro", () => janelaLeitor.close()), h("h2", { id: "leitor-titulo" }, livro.titulo), tema, menos, mais),
+    area,
+    h("div", { class: "leitor-barra" }, anterior, faixa, h("label", {}, campo, `de ${livro.paginas}`), seguinte));
+  prepararGestos(area);
+  avisarNoLeitor("Abrindo o livro…");
+  atualizarControles();
+  janelaLeitor.showModal();
+  area.focus();
+
+  try {
+    let blob = await lerArquivo(livro.id).catch(() => null);
+    if (!blob) {
+      if (!livro.partes) throw new ErroSinc("SO_NO_OUTRO");
+      if (!conta) throw new ErroSinc("SEM_CONTA");
+      blob = await baixarLivro(livro);
+    }
+    if (leitor !== este) return;
+    const doc = await abrirPdf(blob);
+    if (leitor !== este) { doc.loadingTask.destroy(); return; }
+    este.doc = doc;
+    irPara(este.pagina);
+  } catch (erro) {
+    console.error("Falha ao abrir livro:", erro);
+    if (leitor === este) avisarNoLeitor({
+      SO_NO_OUTRO: "O PDF ainda não chegou à sua conta. Abra o app no aparelho em que você adicionou o livro e espere o envio terminar.",
+      SEM_CONTA: "O PDF deste livro está na sua conta. Entre para baixar.",
+      SEM_CONEXAO: "Este livro ainda não foi baixado neste aparelho. Conecte-se à internet e abra de novo.",
+      NOT_FOUND: "O PDF não está mais na sua conta. Exclua o livro e adicione o arquivo de novo."
+    }[erro.codigo] || "Não foi possível abrir o livro. Feche e tente de novo.");
+  }
+}
+
+function salvarPrefLeitor() {
+  try { localStorage.setItem(CHAVE_LEITOR, JSON.stringify(prefLeitor)); } catch (erro) { /* preferência opcional */ }
+}
+
+function atualizarControles() {
+  const { doc, pagina, campo, faixa } = leitor;
+  campo.value = faixa.value = pagina;
+  campo.disabled = faixa.disabled = !doc;
+  leitor.anterior.disabled = !doc || pagina <= 1;
+  leitor.seguinte.disabled = !doc || pagina >= doc.numPages;
+  leitor.menos.disabled = !doc || prefLeitor.zoom === ZOOMS[0];
+  leitor.mais.disabled = !doc || prefLeitor.zoom === ZOOMS.at(-1);
+}
+
+function mudarZoom(passo) {
+  const novo = ZOOMS[ZOOMS.indexOf(prefLeitor.zoom) + passo];
+  if (!novo || !leitor?.doc) return;
+  prefLeitor.zoom = novo;
+  salvarPrefLeitor();
+  atualizarControles();
+  mostrarPagina();
+}
+
+/** Vai para a página. `fim` começa pelo pé da página (ao voltar rolando). */
+function irPara(numero, fim = false) {
+  if (!leitor?.doc) return;
+  leitor.pagina = Math.min(leitor.doc.numPages, Math.max(1, numero));
+  atualizarControles();
+  mostrarPagina(fim ? "fim" : "topo");
+  clearTimeout(leitor.salvar);
+  leitor.salvar = setTimeout(salvarPosicao, 1500);
+}
+
+function salvarPosicao() {
+  if (!leitor?.doc) return;
+  clearTimeout(leitor.salvar);
+  const livro = porId(estado.livros, leitor.id);
+  if (!livro || livro.pagina === leitor.pagina) return;
+  livro.pagina = leitor.pagina;
+  livro.aberto = Date.now();
+  confirmarMudanca();
+}
+
+async function mostrarPagina(posicao = null) {
+  const este = leitor;
+  const { area, doc } = este;
+  const pedido = ++este.pedido;
+  este.tarefa?.cancel();
+  try {
+    const pagina = await doc.getPage(este.pagina);
+    if (leitor !== este || pedido !== este.pedido) return;
+    const natural = pagina.getViewport({ scale: 1 });
+    const margem = parseFloat(getComputedStyle(area).paddingLeft) * 2;
+    const largura = Math.min(area.offsetWidth - margem - (area.offsetWidth - area.clientWidth), 860) * prefLeitor.zoom;
+    const escala = largura / natural.width;
+    // Nítido em telas de alta densidade, sem passar do que o celular aguenta.
+    const densidade = Math.min(devicePixelRatio || 1, 3, Math.sqrt(12e6 / (largura * natural.height * escala)));
+    const viewport = pagina.getViewport({ scale: escala * densidade });
+    const canvas = h("canvas", { role: "img", "aria-label": `Página ${este.pagina}`, width: Math.floor(viewport.width), height: Math.floor(viewport.height),
+      style: `width:${largura}px;height:${natural.height * escala}px` });
+    este.tarefa = pagina.render({ canvas, viewport });
+    await este.tarefa.promise;
+    if (leitor !== este || pedido !== este.pedido) return;
+    area.replaceChildren(canvas);
+    if (posicao) area.scrollTo(0, posicao === "fim" ? area.scrollHeight : 0);
+  } catch (erro) {
+    if (erro?.name === "RenderingCancelledException" || leitor !== este || pedido !== este.pedido) return;
+    console.error("Falha ao desenhar página:", erro);
+    avisarNoLeitor("Não foi possível mostrar esta página. As outras podem funcionar.");
+  }
+}
+
+function prepararGestos(area) {
+  const noTopo = () => area.scrollTop <= 1;
+  const noFim = () => area.scrollTop + area.clientHeight >= area.scrollHeight - 2;
+  const ampliado = () => (window.visualViewport?.scale || 1) > 1.05;
+
+  // Deslizar para os lados troca de página; com zoom, só move a página.
+  let toque = null;
+  area.addEventListener("touchstart", e => {
+    toque = e.touches.length === 1 && !ampliado() && area.scrollWidth <= area.clientWidth + 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  area.addEventListener("touchend", e => {
+    if (!toque || e.touches.length) return;
+    const dx = e.changedTouches[0].clientX - toque.x, dy = e.changedTouches[0].clientY - toque.y;
+    toque = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) irPara(leitor.pagina + (dx < 0 ? 1 : -1));
+  });
+
+  // Toque nas bordas troca de página; no meio, esconde ou mostra as barras.
+  area.addEventListener("click", e => {
+    if (!leitor?.doc || ampliado()) return;
+    const { left, width } = area.getBoundingClientRect();
+    const x = (e.clientX - left) / width;
+    if (x < .25) irPara(leitor.pagina - 1);
+    else if (x > .75) irPara(leitor.pagina + 1);
+    else janelaLeitor.classList.toggle("limpo");
+  });
+
+  // Na roda do mouse, um novo giro com a página já no fim passa para a próxima.
+  let ultimoGiro = 0;
+  area.addEventListener("wheel", e => {
+    const novoGiro = e.timeStamp - ultimoGiro > 200;
+    ultimoGiro = e.timeStamp;
+    if (!novoGiro || e.ctrlKey || !leitor?.doc) return;
+    if (e.deltaY > 0 && noFim() && leitor.pagina < leitor.doc.numPages) irPara(leitor.pagina + 1);
+    else if (e.deltaY < 0 && noTopo() && leitor.pagina > 1) irPara(leitor.pagina - 1, true);
+  }, { passive: true });
+
+  area.addEventListener("keydown", e => {
+    if (!leitor?.doc || e.ctrlKey || e.altKey || e.metaKey) return;
+    const avancar = e.key === "PageDown" || (e.key === " " && !e.shiftKey);
+    const voltar = e.key === "PageUp" || (e.key === " " && e.shiftKey);
+    if (e.key === "ArrowRight" || (avancar && noFim())) irPara(leitor.pagina + 1);
+    else if (e.key === "ArrowLeft") irPara(leitor.pagina - 1);
+    else if (voltar && noTopo()) { if (leitor.pagina > 1) irPara(leitor.pagina - 1, true); }
+    else if (avancar || voltar) area.scrollBy({ top: area.clientHeight * (avancar ? .9 : -.9) });
+    else return;
+    e.preventDefault();
+  });
+}
+
+janelaLeitor.addEventListener("close", () => {
+  if (!leitor) return;
+  salvarPosicao();
+  const { id, doc, tarefa } = leitor;
+  leitor = null;
+  tarefa?.cancel();
+  doc?.loadingTask.destroy();
+  janelaLeitor.replaceChildren();
+  desenhar();
+  $(`[data-foco="ler-${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+});
+// Guarda a página ao sair do app, antes que a sincronização envie os dados.
+document.addEventListener("visibilitychange", () => { if (document.hidden) salvarPosicao(); });
+let esperaTamanho = null;
+window.addEventListener("resize", () => {
+  clearTimeout(esperaTamanho);
+  esperaTamanho = setTimeout(() => { if (leitor?.doc) mostrarPagina(); }, 200);
+});
+
+/* ---- Estante ---- */
+function situacaoLivro(livro) {
+  const agora = andamento.get(livro.id);
+  if (agora) return `${agora.texto} ${agora.pct}%`;
+  const aqui = livrosLocais.has(livro.id);
+  if (livro.partes) return aqui ? "Lê sem internet" : `Na conta, ${formatarTamanho(livro.tamanho)}`;
+  return !aqui ? "Falta enviar do outro aparelho" : conta ? "Aguardando envio" : "Só neste aparelho";
+}
+
+function cardLivro(livro) {
+  const capa = capas.get(livro.id);
+  const pct = Math.round(livro.pagina / livro.paginas * 100);
+  const leitura = !livro.pagina ? `${plural(livro.paginas, "página", "páginas")}`
+    : livro.pagina === livro.paginas ? "Lido" : `Página ${livro.pagina} de ${livro.paginas}`;
+  return h("li", { class: "livro" },
+    h("button", { class: "livro-abrir", type: "button", "aria-label": `Ler ${livro.titulo}. ${leitura}`, "data-foco": "ler-" + livro.id, onclick: () => abrirLeitor(livro) },
+      h("div", { class: "capa" }, capa ? h("img", { src: capa, alt: "" }) : h("span", {}, livro.titulo)),
+      h("h3", {}, livro.titulo),
+      livro.autor && h("small", {}, livro.autor),
+      h("small", {}, leitura),
+      h("div", { class: "barra" }, h("div", { style: `width:${pct}%` }))),
+    h("div", { class: "livro-pe" },
+      h("span", { "data-situacao": livro.id }, situacaoLivro(livro)),
+      botaoIcone("editar", `Editar livro: ${livro.titulo}`, "ed-" + livro.id, () => abrirFormLivro(livro)),
+      botaoIcone("excluir", `Excluir livro: ${livro.titulo}`, "ex-" + livro.id, () => excluirLivro(livro))));
+}
+
+const PROBLEMAS_LIVROS = {
+  regras: "O banco ainda não aceita PDFs. Publique as regras novas no Firebase para os livros chegarem aos outros aparelhos.",
+  cheio: "O espaço gratuito da sua conta acabou. Os livros que não couberam ficam só neste aparelho.",
+  cota: "O limite gratuito do banco foi atingido. O envio pode voltar a funcionar amanhã.",
+  falha: "Não foi possível enviar os livros agora. Eles continuam neste aparelho."
+};
+
+function desenharLivros() {
+  const btnNovo = () => h("button", { class: "btn btn-principal", type: "button", "data-foco": "novo-livro", onclick: () => $("#arquivos-livros").click() }, icone("mais"), "Adicionar PDF");
+  if (!estado.livros.length) {
+    return [h("div", { class: "card vazio" },
+      h("h2", {}, "Seus livros, em qualquer aparelho"),
+      h("p", {}, "Adicione seus PDFs e continue da página em que parou. ", conta ? "Eles ficam na sua conta e abrem no celular e no computador." : "Para ler também em outros aparelhos, entre na sua conta."),
+      h("div", { class: "vazio-acoes" }, btnNovo()))];
+  }
+  const naConta = estado.livros.reduce((soma, l) => soma + (l.partes ? l.tamanho : 0), 0);
+  const { problema } = nuvemLivros;
+  return [
+    h("div", { class: "secao-topo" },
+      h("div", {}, h("h2", {}, "Livros"), h("p", { class: "resumo" }, plural(estado.livros.length, "livro", "livros") + (conta ? `, ${formatarTamanho(naConta)} de cerca de 1 GB na conta` : ""))),
+      btnNovo()),
+    !conta && h("div", { class: "card nota-nuvem" }, h("p", {}, "Entre na sua conta para ler estes livros também em outros aparelhos."), h("button", { class: "btn", type: "button", "data-foco": "entrar-livros", onclick: abrirConta }, "Entrar")),
+    conta && problema && h("div", { class: "card nota-nuvem atencao" }, h("p", {}, PROBLEMAS_LIVROS[problema]),
+      h("button", { class: "btn", type: "button", "data-foco": "tentar-livros", onclick: () => { nuvemLivros.pausa = 0; nuvemLivros.problema = null; desenhar(); sincronizar(); } }, "Tentar de novo")),
+    h("ul", { class: "estante" }, [...estado.livros].sort((a, b) => b.aberto - a.aberto).map(cardLivro))
+  ].filter(Boolean);
+}
+
+$("#arquivos-livros").addEventListener("change", e => {
+  const arquivos = [...e.target.files];
+  e.target.value = "";
+  if (arquivos.length) adicionarLivros(arquivos);
+});
+window.addEventListener("storage", e => { if (e.key === CHAVE) carregarLocais(); });
+
+/* ==========================================================
+   9. BACKUP (EXPORTAR / IMPORTAR)
+   ========================================================== */
+// O backup não traz os PDFs; por isso a estante também fica de fora dele.
 async function exportar() {
-  const arquivo = new File([JSON.stringify(estado, null, 2)], `minhas-metas-${hojeISO()}.json`, { type: "application/json" });
+  const arquivo = new File([JSON.stringify({ ...estado, livros: undefined }, null, 2)], `myprime-${hojeISO()}.json`, { type: "application/json" });
   // No celular, abre o menu de compartilhar quando o sistema aceita esse tipo de arquivo.
   if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [arquivo] })) {
     try {
@@ -1486,11 +2119,12 @@ async function importar(arquivo) {
     titulo: "Importar dados?",
     corpo: [
       h("p", {}, "O arquivo traz ", h("strong", {}, resumo(novo)), "."),
-      h("p", {}, "Isso substitui o que está neste navegador hoje: ", h("strong", {}, resumo(estado)), ". Se quiser guardar, exporte antes.", conta && " Como você está na sua conta, a troca vale para todos os seus aparelhos.")
+      h("p", {}, "Isso substitui o que está neste navegador hoje: ", h("strong", {}, resumo(estado)), ". Se quiser guardar, exporte antes.", conta && " Como você está na sua conta, a troca vale para todos os seus aparelhos."),
+      estado.livros.length > 0 && h("p", {}, "Seus livros continuam como estão: eles não fazem parte do backup.")
     ],
     botao: "Substituir dados",
     aoConfirmar: () => {
-      estado = novo;
+      estado = { ...novo, livros: estado.livros };
       Object.assign(ui, { status: "todas", categoria: "", recem: null, dia: diaDeHoje() });
       ui.abertas.clear();
       confirmarMudanca();
@@ -1500,7 +2134,7 @@ async function importar(arquivo) {
 }
 
 /* ==========================================================
-   9. SINCRONIZAÇÃO ENTRE APARELHOS (FIREBASE)
+   10. SINCRONIZAÇÃO ENTRE APARELHOS (FIREBASE)
    ========================================================== */
 // Estes dois valores identificam o projeto e são públicos por natureza.
 // Quem protege os dados são o login e as regras em firestore.rules.
@@ -1510,9 +2144,6 @@ const CHAVE_BASE = "minhas-metas:base"; // último conteúdo igual nos dois lado
 
 const sincronia = { ligada: Boolean(FIREBASE.apiKey && FIREBASE.projectId), situacao: "ok", token: null, expira: 0, rodando: false, repetir: false, espera: null, ultima: null };
 
-function lerGuardado(chave) {
-  try { return JSON.parse(localStorage.getItem(chave)); } catch (erro) { return null; }
-}
 let conta = lerGuardado(CHAVE_CONTA); // { uid, email, renovacao }
 
 class ErroSinc extends Error {
@@ -1586,8 +2217,10 @@ function fundir(base, local, remoto) {
   return local;
 }
 
+const urlUsuario = uid => `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/usuarios/${uid}`;
+
 async function trocarComServidor() {
-  const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/usuarios/${conta.uid}`;
+  const url = urlUsuario(conta.uid);
   for (let tentativa = 0; tentativa < 5; tentativa++) {
     const cabecalho = { Authorization: "Bearer " + await obterToken() };
     const doc = await chamar(url, { headers: cabecalho }).catch(erro => {
@@ -1599,7 +2232,10 @@ async function trocarComServidor() {
     const guardada = lerGuardado(CHAVE_BASE);
     const base = guardada?.uid === conta.uid ? normalizar(guardada.dados) : estadoVazio();
     const local = normalizar(estado);
-    const remoto = doc ? normalizar(JSON.parse(doc.fields.dados.stringValue)) : estadoVazio();
+    const bruto = doc ? JSON.parse(doc.fields.dados.stringValue) : estadoVazio();
+    // Versões antigas do app gravam sem a parte de livros: isso não quer dizer que foram excluídos.
+    const semLivros = !Array.isArray(bruto.livros);
+    const remoto = normalizar(semLivros ? { ...bruto, livros: base.livros } : bruto);
     const junto = normalizar(fundir(base, local, remoto));
     const texto = JSON.stringify(junto);
 
@@ -1608,7 +2244,7 @@ async function trocarComServidor() {
       localStorage.setItem(CHAVE, texto);
       desenhar();
     }
-    if (!doc || texto !== JSON.stringify(remoto)) {
+    if (!doc || semLivros || texto !== JSON.stringify(remoto)) {
       // Só grava se ninguém gravou desde a leitura; senão, lê e junta de novo.
       const condicao = doc ? "updateTime=" + encodeURIComponent(doc.updateTime) : "exists=false";
       try {
@@ -1639,6 +2275,7 @@ async function sincronizar() {
     await trocarComServidor();
     sincronia.ultima = new Date();
     mostrarSituacao("ok");
+    sincronizarArquivos();
   } catch (erro) {
     if (erro.codigo === "SEM_CONEXAO") mostrarSituacao("offline");
     else if (["TOKEN_EXPIRED", "INVALID_REFRESH_TOKEN", "USER_NOT_FOUND", "USER_DISABLED", "UNAUTHENTICATED"].includes(erro.codigo)) {
@@ -1757,9 +2394,9 @@ if (sincronia.ligada) {
 }
 
 /* ==========================================================
-   10. DESENHO DA TELA E INICIALIZAÇÃO
+   11. DESENHO DA TELA E INICIALIZAÇÃO
    ========================================================== */
-const DESENHAR = { rotina: desenharRotina, metas: desenharMetas, financeiro: desenharFinanceiro, listas: desenharListas };
+const DESENHAR = { rotina: desenharRotina, metas: desenharMetas, financeiro: desenharFinanceiro, listas: desenharListas, livros: desenharLivros };
 
 function desenharProgressoGeral() {
   const total = estado.metas.length;
@@ -1835,7 +2472,8 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 
 desenhar();
 mostrarSituacao();
-sincronizar();
+// Espera a lista de arquivos locais, mas não deixa de sincronizar se ela demorar.
+Promise.race([carregarLocais(), new Promise(r => setTimeout(r, 2000))]).then(sincronizar);
 </script>
 </body>
 </html>
